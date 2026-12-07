@@ -2,11 +2,11 @@
 //
 // O formulário mora em supplymize.com.br e manda um registro por momento:
 // contato (fechou a 1ª etapa), completo (chegou na agenda) e agendou.
-// Os três têm a mesma "sessao", para a página de acompanhamento juntar.
+// Os três têm a mesma "sessao", para a página de funil juntar.
 //
-// Grava na tabela panorama_respostas do Supabase (schema em
-// formulario-panorama/schema-panorama.sql). Se o Supabase falhar ou faltar
-// variável, manda o registro para o Telegram, para nenhum cadastro se perder.
+// Cada registro vai para os dois lugares: a tabela panorama_respostas do
+// Supabase (schema em formulario-panorama/schema-panorama.sql) e o Telegram,
+// para o aviso chegar na hora. Se o Supabase falhar, o Telegram diz isso.
 //
 // Env vars na Vercel, nunca no código: SUPABASE_URL, SUPABASE_SERVICE_KEY,
 // TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
@@ -35,12 +35,33 @@ async function gravaSupabase(linha) {
   if (!r.ok) throw new Error("Supabase " + r.status + ": " + (await r.text()).slice(0, 200));
 }
 
-async function avisaTelegram(linha, motivo) {
+function mensagem(l) {
+  const quem = `${l.nome}${l.marca ? ", " + l.marca : ""}${l.insta ? " (" + l.insta + ")" : ""}`;
+  const contato = [l.whats && "WhatsApp: " + l.whats, "E-mail: " + l.email].filter(Boolean).join("\n");
+  if (l.tipo === "contato") return `Panorama: novo contato\n${quem}\n${l.funcao || ""}\n${contato}`;
+  if (l.tipo === "agendou") return `Panorama: AGENDOU\n${quem}\n${contato}`;
+  return [
+    "Panorama: chegou na agenda",
+    quem,
+    contato,
+    "",
+    l.lojas != null && "Lojas físicas: " + l.lojas,
+    l.internet && "Internet: " + l.internet,
+    l.faturamento && "Faturamento: " + l.faturamento,
+    l.decide && "Quem decide a compra: " + l.decide,
+    l.falta && "Falta e sobra: " + l.falta,
+    "Parado há mais de 90 dias: " + (l.pecas ? l.pecas + " peças" : "não sabe") + (l.custo ? " a R$ " + l.custo : ""),
+    l.plano && "Plano para 12 meses: " + l.plano,
+    l.incomoda && "O que mais incomoda: " + l.incomoda,
+  ].filter((x) => x !== false && x != null).join("\n");
+}
+
+async function avisaTelegram(linha, falhaBanco) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chat = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chat) return false;
-  const campos = Object.entries(linha).filter(([, v]) => v != null && v !== "").map(([k, v]) => `${k}: ${v}`);
-  const msg = `Formulário Panorama (${linha.tipo}). Guardado aqui porque o banco falhou: ${motivo}\n\n${campos.join("\n")}`;
+  let msg = mensagem(linha);
+  if (falhaBanco) msg += `\n\nATENÇÃO: não gravou no Supabase (${falhaBanco}). Este aviso é o único registro.`;
   const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -88,11 +109,10 @@ export default async function handler(req, res) {
     pagina: texto(b.pagina, 500),
   };
 
-  try {
-    await gravaSupabase(linha);
-    res.status(200).json({ ok: true, gravado: "supabase" });
-  } catch (erro) {
-    const salvo = await avisaTelegram(linha, erro.message).catch(() => false);
-    res.status(salvo ? 200 : 500).json({ ok: salvo, gravado: salvo ? "telegram" : null, erro: erro.message });
-  }
+  let falha = null;
+  try { await gravaSupabase(linha); } catch (erro) { falha = erro.message; }
+  const avisou = await avisaTelegram(linha, falha).catch(() => false);
+
+  const ok = !falha || avisou;
+  res.status(ok ? 200 : 500).json({ ok, supabase: !falha, telegram: avisou, erro: falha });
 }

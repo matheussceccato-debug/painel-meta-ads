@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Funil da captura · SUPPLYMIZE</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0a0b14; --bg2: #0f1020;
+  --surface: rgba(255,255,255,0.04); --surface-hover: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.09);
+  --accent: #7c3aed; --accent2: #6d28d9; --accent-soft: rgba(124,58,237,0.18);
+  --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --info: #3b82f6;
+  --text: #e2e8f0; --muted: #94a3b8; --dim: #64748b;
+  --font: 'Inter', sans-serif; --radius: 12px; --radius-sm: 8px;
+}
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.5; }
+header { position: sticky; top: 0; z-index: 100; background: rgba(10,11,20,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+header h1 { font-size: 18px; font-weight: 700; background: linear-gradient(135deg, #a78bfa, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; }
+header .sub { color: var(--dim); font-size: 12px; }
+header a { color: var(--muted); font-size: 12px; text-decoration: none; }
+header a:hover { color: var(--text); }
+.filtros { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.grupo { display: flex; flex-direction: column; gap: 3px; }
+.rot { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--dim); }
+select, input { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: var(--font); font-size: 13px; padding: 7px 10px; }
+select option { background: var(--bg2); }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; border: none; font-family: var(--font); background: var(--accent); color: #fff; transition: background .2s; }
+.btn:hover { background: var(--accent2); }
+.btn.carregando { opacity: .6; pointer-events: none; }
+main { padding: 24px; max-width: 1280px; margin: 0 auto; display: grid; gap: 20px; }
+.aviso { border: 1px solid rgba(245,158,11,.35); background: rgba(245,158,11,.08); color: #fcd34d; border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.kpi .rot { margin-bottom: 6px; }
+.kpi .val { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+.kpi .det { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+.card h2 { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+.card .nota { color: var(--dim); font-size: 12px; margin-bottom: 14px; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 900px) { .duas { grid-template-columns: 1fr; } }
+.etapa { display: grid; grid-template-columns: 190px 1fr 70px 64px; gap: 10px; align-items: center; padding: 5px 0; }
+.etapa .nome { font-size: 13px; color: var(--muted); }
+.etapa .trilho { height: 22px; background: rgba(255,255,255,0.03); border-radius: 6px; overflow: hidden; }
+.etapa .barra { height: 100%; background: var(--accent); border-radius: 6px; min-width: 2px; }
+.etapa.meta .barra { background: var(--info); }
+.etapa.fim .barra { background: var(--success); }
+.etapa .n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.etapa .pct { text-align: right; color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+.separa { border-top: 1px dashed var(--border); margin: 8px 0; }
+.legenda { display: flex; gap: 14px; flex-wrap: wrap; color: var(--dim); font-size: 12px; margin-top: 10px; }
+.legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--dim); padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.pessoa { cursor: pointer; }
+tr.pessoa:hover td { background: var(--surface-hover); }
+tr.detalhe td { background: rgba(255,255,255,0.02); color: var(--muted); font-size: 12px; }
+tr.detalhe dl { display: grid; grid-template-columns: 200px 1fr; gap: 4px 12px; }
+tr.detalhe dt { color: var(--dim); }
+.tab-wrap { overflow-x: auto; }
+.chip { display: inline-block; border-radius: 20px; padding: 1px 9px; font-size: 11px; font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
+.chip.agendou { background: rgba(16,185,129,.15); color: var(--success); border-color: rgba(16,185,129,.3); }
+.chip.completo { background: rgba(124,58,237,.15); color: #a78bfa; border-color: rgba(124,58,237,.3); }
+.chip.contato { background: rgba(148,163,184,.12); color: var(--muted); border-color: rgba(148,163,184,.25); }
+.chip.acima { background: rgba(59,130,246,.15); color: #93c5fd; border-color: rgba(59,130,246,.3); }
+.chip.abaixo { background: rgba(245,158,11,.12); color: #fcd34d; border-color: rgba(245,158,11,.3); }
+.chip.nao_informou { background: rgba(148,163,184,.1); color: var(--dim); }
+a.whats { color: var(--success); text-decoration: none; font-weight: 600; }
+.marca { color: var(--dim); font-size: 12px; }
+.vazio { color: var(--dim); padding: 14px 0; }
+.resumo-cad { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+#trava { position: fixed; inset: 0; background: var(--bg); display: grid; place-items: center; z-index: 200; }
+#trava form { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; width: min(360px, 90vw); display: grid; gap: 12px; }
+#trava h2 { font-size: 16px; }
+#trava p { color: var(--muted); font-size: 13px; }
+#trava .erro { color: var(--danger); font-size: 12px; min-height: 16px; }
+</style>
+</head>
+<body>
+
+<div id="trava" hidden>
+  <form id="formTrava">
+    <h2>Funil da captura</h2>
+    <p>Esta página mostra nome e WhatsApp de quem preencheu o formulário. Digite a chave de acesso.</p>
+    <input id="campoChave" type="password" autocomplete="current-password" placeholder="Chave de acesso" aria-label="Chave de acesso">
+    <p class="erro" id="erroTrava"></p>
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+</div>
+
+<header>
+  <div>
+    <h1>Funil da captura · Arquitetura de Escala</h1>
+    <p class="sub" id="atualizado">Carregando…</p>
+  </div>
+  <a href="/">Voltar ao painel de anúncios</a>
+</header>
+
+<div class="filtros">
+  <div class="grupo"><span class="rot">Campanha</span><select id="campanha"><option value="">Carregando…</option></select></div>
+  <div class="grupo"><span class="rot">Período</span>
+    <select id="periodo">
+      <option value="0">Hoje</option>
+      <option value="1">Ontem e hoje</option>
+      <option value="6" selected>Últimos 7 dias</option>
+      <option value="13">Últimos 14 dias</option>
+      <option value="29">Últimos 30 dias</option>
+      <option value="x">Personalizado</option>
+    </select>
+  </div>
+  <div class="grupo" id="grupoDatas" hidden><span class="rot">De · até</span>
+    <div style="display:flex;gap:6px"><input type="date" id="de"><input type="date" id="ate"></div>
+  </div>
+  <button class="btn" id="atualizar">Atualizar</button>
+</div>
+
+<main>
+  <div id="avisos"></div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <div class="duas">
+    <section class="card">
+      <h2>Funil do anúncio até o agendamento</h2>
+      <p class="nota">Azul: anúncios da campanha escolhida (Meta). Roxo e verde: eventos do pixel no formulário, de todas as origens. A Meta pode atrasar algumas horas.</p>
+      <div id="funil"></div>
+    </section>
+    <section class="card">
+      <h2>Cadastros do formulário</h2>
+      <p class="nota">Uma linha por pessoa, no ponto mais longe que ela chegou. Toque na linha para ver as respostas.</p>
+      <div class="resumo-cad" id="resumoCad"></div>
+      <div class="tab-wrap"><table>
+        <thead><tr><th>Quando</th><th>Quem</th><th>WhatsApp</th><th>Faturamento</th><th>Etapa</th></tr></thead>
+        <tbody id="pessoas"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Anúncios da campanha</h2>
+    <p class="nota">Lead é quem chegou na agenda. Agendou é a reserva confirmada no Cal.com.</p>
+    <div class="tab-wrap"><table>
+      <thead><tr><th>Anúncio</th><th class="num">Investido</th><th class="num">Impressões</th><th class="num">Cliques no link</th><th class="num">CTR</th><th class="num">Visitas</th><th class="num">Leads</th><th class="num">Custo por lead</th><th class="num">Agendou</th></tr></thead>
+      <tbody id="anuncios"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<script>
+var CHAVE_LS = "funil_chave", CAMP_LS = "funil_campanha";
+var $ = function (id) { return document.getElementById(id); };
+var int = function (n) { return Math.round(n || 0).toLocaleString("pt-BR"); };
+var brl = function (n) { return "R$ " + (n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+var pct = function (a, b) { return b ? (a / b * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%" : "–"; };
+var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+var dataBR = function (d) { return new Date(Date.now() - 3 * 3600e3 - d * 864e5).toISOString().slice(0, 10); };
+var hora = function (iso) { return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }); };
+
+var ROT_ETAPA = { contato: "Só contato", completo: "Chegou na agenda", agendou: "Agendou" };
+var ROT_FAIXA = { acima: "R$ 200 mil ou mais", abaixo: "Abaixo de R$ 200 mil", nao_informou: "Não informou" };
+
+function periodo() {
+  var v = $("periodo").value;
+  if (v === "x") return { de: $("de").value, ate: $("ate").value };
+  return { de: dataBR(Number(v)), ate: dataBR(0) };
+}
+
+async function carrega() {
+  var chave = localStorage.getItem(CHAVE_LS);
+  if (!chave) { $("trava").hidden = false; return; }
+  var p = periodo();
+  var q = new URLSearchParams({ de: p.de, ate: p.ate });
+  var camp = $("campanha").value || localStorage.getItem(CAMP_LS) || "";
+  if (camp) q.set("campanha", camp);
+  $("atualizar").classList.add("carregando");
+  try {
+    var r = await fetch("/api/funil?" + q, { headers: { "x-chave": chave }, cache: "no-store" });
+    if (r.status === 401) { localStorage.removeItem(CHAVE_LS); $("erroTrava").textContent = "Chave inválida."; $("trava").hidden = false; return; }
+    var d = await r.json();
+    if (!camp && d.campanhas.dados && d.campanhas.dados.length) {
+      /* primeira visita: escolhe a campanha de cadastros ativa e busca de novo */
+      var c = d.campanhas.dados.find(function (x) { return x.status === "ACTIVE" && x.objetivo === "OUTCOME_LEADS"; })
+        || d.campanhas.dados.find(function (x) { return x.status === "ACTIVE"; }) || d.campanhas.dados[0];
+      localStorage.setItem(CAMP_LS, c.id);
+      preencheCampanhas(d.campanhas.dados, c.id);
+      return carrega();
+    }
+    preencheCampanhas(d.campanhas.dados || [], camp);
+    desenha(d);
+    $("atualizado").textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + " · período " + d.periodo.de.split("-").reverse().join("/") + " a " + d.periodo.ate.split("-").reverse().join("/");
+  } catch (e) {
+    $("avisos").innerHTML = '<p class="aviso">Não consegui carregar os dados: ' + esc(e.message) + "</p>";
+  } finally { $("atualizar").classList.remove("carregando"); }
+}
+
+function preencheCampanhas(lista, sel) {
+  var ordem = { ACTIVE: 0, PAUSED: 1 };
+  lista = lista.slice().sort(function (a, b) { return (ordem[a.status] ?? 2) - (ordem[b.status] ?? 2); });
+  $("campanha").innerHTML = lista.map(function (c) {
+    var st = c.status === "ACTIVE" ? "ativa" : c.status === "PAUSED" ? "pausada" : c.status.toLowerCase();
+    return '<option value="' + c.id + '"' + (c.id === sel ? " selected" : "") + ">" + esc(c.nome) + " (" + st + ")</option>";
+  }).join("");
+}
+
+function desenha(d) {
+  var avisos = [];
+  [["Meta Ads (lista de campanhas)", d.campanhas], ["Meta Ads (anúncios)", d.anuncios], ["Pixel", d.pixel], ["Cadastros (Supabase)", d.cadastros]].forEach(function (f) {
+    if (f[1] && f[1].erro) avisos.push("<strong>" + f[0] + ":</strong> " + esc(f[1].erro));
+  });
+  $("avisos").innerHTML = avisos.map(function (a) { return '<p class="aviso">' + a + "</p>"; }).join("");
+
+  var ads = (d.anuncios && d.anuncios.dados) || [];
+  var px = (d.pixel && d.pixel.dados) || {};
+  var pessoas = (d.cadastros && d.cadastros.dados) || [];
+  var soma = function (k) { return ads.reduce(function (s, a) { return s + (a[k] || 0); }, 0); };
+  var gasto = soma("gasto"), leads = soma("leads"), agend = soma("agendamentos");
+  var agendCad = pessoas.filter(function (p) { return p.etapa === "agendou"; }).length;
+  var acima = pessoas.filter(function (p) { return p.faixa === "acima"; }).length;
+
+  $("kpis").innerHTML = [
+    ["Investido", brl(gasto), int(soma("impressoes")) + " impressões"],
+    ["Leads (chegou na agenda)", int(leads), leads ? brl(gasto / leads) + " por lead" : "pela Meta"],
+    ["Agendamentos", int(Math.max(agend, agendCad)), agend ? brl(gasto / agend) + " por agendamento" : "Meta + formulário"],
+    ["Cadastros no formulário", int(pessoas.length), int(acima) + " com R$ 200 mil ou mais"],
+    ["Visitas à página", int(soma("visitas")), pct(soma("visitas"), soma("cliques")) + " dos cliques"]
+  ].map(function (k) { return '<div class="kpi"><p class="rot">' + k[0] + '</p><p class="val">' + k[1] + '</p><p class="det">' + k[2] + "</p></div>"; }).join("");
+
+  var etapas = [
+    ["meta", "Impressões", soma("impressoes")],
+    ["meta", "Cliques no link", soma("cliques")],
+    ["meta", "Visitas à página", soma("visitas")],
+    ["sep"],
+    ["", "Abriu o formulário", px.PanoramaEtapa1],
+    ["", "Começou a preencher", px.PanoramaInicio],
+    ["", "Etapa 2: a operação", px.PanoramaEtapa2],
+    ["", "Etapa 3: o estoque", px.PanoramaEtapa3],
+    ["", "Etapa 4: para onde quer ir", px.PanoramaEtapa4],
+    ["fim", "Chegou na agenda (Lead)", px.Lead],
+    ["fim", "Agendou (Schedule)", px.Schedule]
+  ];
+  var maxMeta = soma("impressoes") || 1;
+  var maxPx = px.PanoramaEtapa1 || 1, ant = null;
+  $("funil").innerHTML = etapas.map(function (e) {
+    if (e[0] === "sep") { ant = null; return '<div class="separa"></div>'; }
+    var n = e[2] || 0, base = e[0] === "meta" ? maxMeta : maxPx;
+    var largura = Math.min(100, n / base * 100);
+    var queda = ant == null ? "" : pct(n, ant);
+    ant = n;
+    return '<div class="etapa ' + e[0] + '"><span class="nome">' + e[1] + '</span><div class="trilho"><div class="barra" style="width:' + largura + '%"></div></div><span class="n">' + int(n) + '</span><span class="pct" title="da etapa anterior">' + queda + "</span></div>";
+  }).join("") + '<div class="legenda"><span><i style="background:var(--info)"></i>Meta Ads</span><span><i style="background:var(--accent)"></i>Pixel no formulário</span><span><i style="background:var(--success)"></i>Conversão</span><span>% = da etapa anterior</span></div>';
+
+  var conta = function (k, v) { return pessoas.filter(function (p) { return p[k] === v; }).length; };
+  $("resumoCad").innerHTML = ["agendou", "completo", "contato"].map(function (e) { return '<span class="chip ' + e + '">' + ROT_ETAPA[e] + ": " + conta("etapa", e) + "</span>"; }).join("")
+    + ["acima", "abaixo"].map(function (f) { return '<span class="chip ' + f + '">' + ROT_FAIXA[f] + ": " + conta("faixa", f) + "</span>"; }).join("");
+
+  $("pessoas").innerHTML = pessoas.length ? pessoas.map(function (p, i) {
+    var w = String(p.whats || "").replace(/\D/g, "");
+    if (w && w.length <= 11) w = "55" + w;
+    var det = [
+      ["Função", p.funcao], ["Instagram ou site", p.insta], ["E-mail", p.email],
+      ["Lojas físicas", p.lojas], ["Internet", p.internet], ["Faturamento", p.faturamento],
+      ["Quem decide a compra", p.decide], ["Falta e sobra", p.falta],
+      ["Peças paradas há 90+ dias", p.pecas ? int(p.pecas) : "não sabe"], ["Custo médio da peça", p.custo ? brl(p.custo) : "não sabe"],
+      ["Plano para 12 meses", p.plano], ["O que mais incomoda", p.incomoda], ["Primeiro registro", hora(p.primeiro)]
+    ].filter(function (x) { return x[1] != null && x[1] !== ""; });
+    return '<tr class="pessoa" data-i="' + i + '"><td>' + hora(p.ultimo) + "</td><td>" + esc(p.nome) + '<br><span class="marca">' + esc(p.marca || "") + "</span></td><td>"
+      + (w ? '<a class="whats" href="https://wa.me/' + w + '" target="_blank" rel="noopener">' + esc(p.whats) + "</a>" : "–") + "</td><td>"
+      + (p.faixa ? '<span class="chip ' + p.faixa + '">' + ROT_FAIXA[p.faixa] + "</span>" : "–") + '</td><td><span class="chip ' + p.etapa + '">' + ROT_ETAPA[p.etapa] + "</span></td></tr>"
+      + '<tr class="detalhe" id="det' + i + '" hidden><td colspan="5"><dl>' + det.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl></td></tr>";
+  }).join("") : '<tr><td colspan="5" class="vazio">Nenhum cadastro no período.</td></tr>';
+
+  $("anuncios").innerHTML = ads.length ? ads.sort(function (a, b) { return b.gasto - a.gasto; }).map(function (a) {
+    return "<tr><td>" + esc(a.nome) + '</td><td class="num">' + brl(a.gasto) + '</td><td class="num">' + int(a.impressoes) + '</td><td class="num">' + int(a.cliques)
+      + '</td><td class="num">' + pct(a.cliques, a.impressoes) + '</td><td class="num">' + int(a.visitas) + '</td><td class="num">' + int(a.leads)
+      + '</td><td class="num">' + (a.leads ? brl(a.gasto / a.leads) : "–") + '</td><td class="num">' + int(a.agendamentos) + "</td></tr>";
+  }).join("") : '<tr><td colspan="9" class="vazio">Sem entrega de anúncio no período.</td></tr>';
+}
+
+$("pessoas").addEventListener("click", function (e) {
+  var tr = e.target.closest("tr.pessoa");
+  if (!tr || e.target.closest("a")) return;
+  var det = $("det" + tr.dataset.i);
+  det.hidden = !det.hidden;
+});
+$("formTrava").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var v = $("campoChave").value.trim();
+  if (!v) return;
+  localStorage.setItem(CHAVE_LS, v);
+  $("erroTrava").textContent = "";
+  $("trava").hidden = true;
+  carrega();
+});
+$("periodo").addEventListener("change", function () {
+  var x = $("periodo").value === "x";
+  $("grupoDatas").hidden = !x;
+  if (x && !$("de").value) { $("de").value = dataBR(6); $("ate").value = dataBR(0); }
+  if (!x) carrega();
+});
+$("campanha").addEventListener("change", function () { localStorage.setItem(CAMP_LS, $("campanha").value); carrega(); });
+$("atualizar").addEventListener("click", carrega);
+setInterval(function () { if (!document.hidden && localStorage.getItem(CHAVE_LS)) carrega(); }, 5 * 60 * 1000);
+carrega();
+</script>
+</body>
+</html>
