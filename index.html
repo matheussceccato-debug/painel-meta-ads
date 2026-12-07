@@ -5,28 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SUPPLYMIZE</title>
 <meta name="robots" content="noindex, nofollow">
-<script>
-/* Trava do painel: toda chamada a /api/ leva a chave (a mesma da página de funil),
-   guardada só neste navegador. Sem a chave, as funções da Vercel respondem 401. */
-(function () {
-  var K = "funil_chave", pediu = false, original = window.fetch;
-  function pede() {
-    if (pediu) return; pediu = true;
-    localStorage.removeItem(K);
-    var v = window.prompt("Chave de acesso do painel (a mesma da página de funil):");
-    if (v && v.trim()) { localStorage.setItem(K, v.trim()); location.reload(); }
-  }
-  window.fetch = function (u, o) {
-    if (typeof u === "string" && u.indexOf("/api/") === 0) {
-      o = o || {};
-      o.headers = Object.assign({}, o.headers || {}, { "x-chave": localStorage.getItem(K) || "" });
-      return original.call(this, u, o).then(function (r) { if (r.status === 401) pede(); return r; });
-    }
-    return original.apply(this, arguments);
-  };
-  if (!localStorage.getItem(K)) pede();
-})();
-</script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>

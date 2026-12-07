@@ -5,10 +5,9 @@
 //    de todas as origens, contadas uma vez por visita.
 // 3. Supabase: cadastros do formulário (panorama_respostas), um por pessoa (sessao).
 //
-// Mostra nome e WhatsApp: trancado pela chave (ver _auth.js). Somente leitura.
+// Somente leitura. Sem senha, por decisão do Matheus (07/12): o link fica só com ele e os mentores.
 // Env vars: FB_ACCESS_TOKEN_PERMANENTE, FB_AD_ACCOUNT_ID, META_PIXEL_ID,
-// SUPABASE_URL, SUPABASE_SERVICE_KEY, FUNIL_CHAVE.
-import { autorizado } from "./_auth.js";
+// SUPABASE_URL, SUPABASE_SERVICE_KEY.
 
 const G = "https://graph.facebook.com/v25.0";
 const ETAPAS_PIXEL = ["PanoramaEtapa1", "PanoramaInicio", "PanoramaEtapa2", "PanoramaEtapa3", "PanoramaEtapa4", "Lead", "Schedule", "Contact"];
@@ -146,7 +145,6 @@ async function cadastros(since, until) {
 }
 
 export default async function handler(req, res) {
-  if (!autorizado(req, res)) return;
 
   const agora = Date.now() - 3 * 3600e3;   // dia de São Paulo
   const dataOk = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
