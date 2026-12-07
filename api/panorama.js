@@ -1,7 +1,9 @@
 // Formulário Panorama (captura da Arquitetura de Escala) / recebe e grava.
 //
 // O formulário mora em supplymize.com.br e manda um registro por momento:
-// contato (fechou a 1ª etapa), completo (chegou na agenda) e agendou.
+// contato (fechou a 1ª etapa), parcial (passou de etapa ou saiu da página no
+// meio, com o que já respondeu), completo (chegou na agenda) e agendou.
+// Só aceita envio vindo do site (cabeçalho Origin). O parcial não vai ao Telegram.
 // Os três têm a mesma "sessao", para a página de funil juntar.
 //
 // Cada registro vai para os dois lugares: a tabela panorama_respostas do
@@ -11,7 +13,8 @@
 // Env vars na Vercel, nunca no código: SUPABASE_URL, SUPABASE_SERVICE_KEY,
 // TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
 
-const TIPOS = ["contato", "completo", "agendou"];
+const TIPOS = ["contato", "parcial", "completo", "agendou"];
+const ORIGENS = ["https://supplymize.com.br", "https://www.supplymize.com.br"];
 
 const texto = (v, max) => {
   if (v == null) return null;
@@ -19,6 +22,7 @@ const texto = (v, max) => {
   return s ? s.slice(0, max) : null;
 };
 const numero = (v) => {
+  if (v == null || v === "") return null;   /* sem resposta fica vazio; 0 é "não sei" */
   const n = Number(v);
   return Number.isFinite(n) && n >= 0 ? n : null;
 };
@@ -41,7 +45,7 @@ function mensagem(l) {
   if (l.tipo === "contato") return `Panorama: novo contato\n${quem}\n${l.funcao || ""}\n${contato}`;
   if (l.tipo === "agendou") return `Panorama: AGENDOU\n${quem}\n${contato}`;
   return [
-    "Panorama: chegou na agenda",
+    l.tipo === "parcial" ? "Panorama: respostas parciais (ainda não chegou na agenda)" : "Panorama: chegou na agenda",
     quem,
     contato,
     "",
@@ -74,6 +78,7 @@ export default async function handler(req, res) {
   // CORS vem do vercel.json. Aqui só o preflight.
   if (req.method === "OPTIONS") { res.status(204).end(); return; }
   if (req.method !== "POST") { res.status(405).json({ erro: "Use POST." }); return; }
+  if (!ORIGENS.includes(req.headers.origin)) { res.status(403).json({ erro: "Origem não autorizada." }); return; }
 
   // O formulário manda text/plain (sem preflight, funciona com keepalive).
   let b = req.body || {};
@@ -111,7 +116,7 @@ export default async function handler(req, res) {
 
   let falha = null;
   try { await gravaSupabase(linha); } catch (erro) { falha = erro.message; }
-  const avisou = await avisaTelegram(linha, falha).catch(() => false);
+  const avisou = linha.tipo === "parcial" && !falha ? false : await avisaTelegram(linha, falha).catch(() => false);
 
   const ok = !falha || avisou;
   res.status(ok ? 200 : 500).json({ ok, supabase: !falha, telegram: avisou, erro: falha });

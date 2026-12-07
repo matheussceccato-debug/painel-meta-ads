@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <title>Funil da captura · SUPPLYMIZE</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +14,7 @@
   --bg: #0a0b14; --bg2: #0f1020;
   --surface: rgba(255,255,255,0.04); --surface-hover: rgba(255,255,255,0.07);
   --border: rgba(255,255,255,0.09);
-  --accent: #7c3aed; --accent2: #6d28d9; --accent-soft: rgba(124,58,237,0.18);
+  --accent: #7c3aed; --accent2: #6d28d9;
   --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --info: #3b82f6;
   --text: #e2e8f0; --muted: #94a3b8; --dim: #64748b;
   --font: 'Inter', sans-serif; --radius: 12px; --radius-sm: 8px;
@@ -22,6 +23,7 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); min-
 header { position: sticky; top: 0; z-index: 100; background: rgba(10,11,20,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 header h1 { font-size: 18px; font-weight: 700; background: linear-gradient(135deg, #a78bfa, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; }
 header .sub { color: var(--dim); font-size: 12px; }
+header nav { display: flex; gap: 16px; }
 header a { color: var(--muted); font-size: 12px; text-decoration: none; }
 header a:hover { color: var(--text); }
 .filtros { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
@@ -32,46 +34,72 @@ select option { background: var(--bg2); }
 .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; border: none; font-family: var(--font); background: var(--accent); color: #fff; transition: background .2s; }
 .btn:hover { background: var(--accent2); }
 .btn.carregando { opacity: .6; pointer-events: none; }
-main { padding: 24px; max-width: 1280px; margin: 0 auto; display: grid; gap: 20px; }
-.aviso { border: 1px solid rgba(245,158,11,.35); background: rgba(245,158,11,.08); color: #fcd34d; border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.btn-ghost { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+main { padding: 24px; max-width: 1400px; margin: 0 auto; display: grid; gap: 20px; }
+.aviso { border: 1px solid rgba(245,158,11,.35); background: rgba(245,158,11,.08); color: #fcd34d; border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; margin-bottom: 8px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
 .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
 .kpi .rot { margin-bottom: 6px; }
-.kpi .val { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+.kpi .val { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
 .kpi .det { color: var(--muted); font-size: 12px; margin-top: 2px; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; min-width: 0; }
 .card h2 { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
 .card .nota { color: var(--dim); font-size: 12px; margin-bottom: 14px; }
-.duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 20px; }
-@media (max-width: 900px) { .duas { grid-template-columns: 1fr; } }
-.etapa { display: grid; grid-template-columns: minmax(110px, 170px) minmax(60px, 1fr) 52px 48px; gap: 10px; align-items: center; padding: 5px 0; }
+.duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 960px) { .duas { grid-template-columns: 1fr; } }
+.faixas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.faixa { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; background: rgba(255,255,255,0.02); }
+.faixa.acima { border-color: rgba(59,130,246,.35); }
+.faixa.abaixo { border-color: rgba(245,158,11,.3); }
+.faixa .nome { font-size: 12px; color: var(--muted); min-height: 36px; }
+.faixa .val { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.faixa .det { font-size: 12px; color: var(--dim); }
+.faixa .trilho { height: 4px; background: rgba(255,255,255,0.05); border-radius: 4px; margin-top: 8px; overflow: hidden; }
+.faixa .barra { height: 100%; background: var(--info); }
+.faixa.abaixo .barra { background: var(--warning); }
+.faixa.nao_informou .barra { background: var(--dim); }
+.totais-faixa { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.etapa { display: grid; grid-template-columns: minmax(120px, 210px) minmax(50px, 1fr) 46px 52px 58px; gap: 10px; align-items: center; padding: 4px 0; }
 .etapa .nome { font-size: 13px; color: var(--muted); }
-.etapa .trilho { height: 22px; background: rgba(255,255,255,0.03); border-radius: 6px; overflow: hidden; }
+.etapa .trilho { height: 20px; background: rgba(255,255,255,0.03); border-radius: 6px; overflow: hidden; }
 .etapa .barra { height: 100%; background: var(--accent); border-radius: 6px; min-width: 2px; }
 .etapa.meta .barra { background: var(--info); }
 .etapa.fim .barra { background: var(--success); }
 .etapa .n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .etapa .pct { text-align: right; color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+.etapa .perda { text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--dim); }
+.etapa.pior .perda { color: var(--danger); font-weight: 700; }
+.etapa.pior .nome { color: var(--text); }
+.grupo-perg { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--dim); margin: 10px 0 2px; }
+.cab-etapa { display: grid; grid-template-columns: minmax(120px, 210px) minmax(50px, 1fr) 46px 52px 58px; gap: 10px; font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: .5px; }
+.cab-etapa span:nth-child(n+3) { text-align: right; }
 .separa { border-top: 1px dashed var(--border); margin: 8px 0; }
 .legenda { display: flex; gap: 14px; flex-wrap: wrap; color: var(--dim); font-size: 12px; margin-top: 10px; }
 .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th { text-align: left; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--dim); padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.total td { font-weight: 700; border-top: 1px solid var(--border); background: rgba(255,255,255,0.02); }
 tr.pessoa { cursor: pointer; }
 tr.pessoa:hover td { background: var(--surface-hover); }
 tr.detalhe td { background: rgba(255,255,255,0.02); color: var(--muted); font-size: 12px; }
 tr.detalhe dl { display: grid; grid-template-columns: 200px 1fr; gap: 4px 12px; }
 tr.detalhe dt { color: var(--dim); }
 .tab-wrap { overflow-x: auto; }
+.thumb { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; background: var(--bg2); display: block; }
+.ad-nome { min-width: 180px; }
+.ad-nome small { display: block; color: var(--dim); font-size: 11px; }
 .chip { display: inline-block; border-radius: 20px; padding: 1px 9px; font-size: 11px; font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
 .chip.agendou { background: rgba(16,185,129,.15); color: var(--success); border-color: rgba(16,185,129,.3); }
 .chip.completo { background: rgba(124,58,237,.15); color: #a78bfa; border-color: rgba(124,58,237,.3); }
+.chip.parcial { background: rgba(239,68,68,.1); color: #fca5a5; border-color: rgba(239,68,68,.25); }
 .chip.contato { background: rgba(148,163,184,.12); color: var(--muted); border-color: rgba(148,163,184,.25); }
 .chip.acima { background: rgba(59,130,246,.15); color: #93c5fd; border-color: rgba(59,130,246,.3); }
 .chip.abaixo { background: rgba(245,158,11,.12); color: #fcd34d; border-color: rgba(245,158,11,.3); }
 .chip.nao_informou { background: rgba(148,163,184,.1); color: var(--dim); }
+.st-ACTIVE { color: var(--success); } .st-PAUSED { color: var(--dim); }
+.bom { color: var(--success); } .ruim { color: var(--danger); }
 a.whats { color: var(--success); text-decoration: none; font-weight: 600; white-space: nowrap; }
 .marca { color: var(--dim); font-size: 12px; }
 .vazio { color: var(--dim); padding: 14px 0; }
@@ -100,7 +128,7 @@ a.whats { color: var(--success); text-decoration: none; font-weight: 600; white-
     <h1>Funil da captura · Arquitetura de Escala</h1>
     <p class="sub" id="atualizado">Carregando…</p>
   </div>
-  <a href="/">Voltar ao painel de anúncios</a>
+  <nav><a href="/">Painel de anúncios</a><a href="#" id="sair">Sair deste navegador</a></nav>
 </header>
 
 <div class="filtros">
@@ -126,29 +154,51 @@ a.whats { color: var(--success); text-decoration: none; font-weight: 600; white-
 
   <section class="kpis" id="kpis"></section>
 
+  <section class="card">
+    <h2>Faturamento de quem respondeu</h2>
+    <p class="nota">Pessoas que responderam a pergunta 3. Azul: R$ 200 mil por ano ou mais (consultoria). Amarelo: abaixo de R$ 200 mil (mentoria).</p>
+    <div class="totais-faixa" id="totaisFaixa"></div>
+    <div class="faixas" id="faixas"></div>
+  </section>
+
   <div class="duas">
     <section class="card">
-      <h2>Funil do anúncio até o agendamento</h2>
+      <h2>Do anúncio ao agendamento</h2>
       <p class="nota">Azul: anúncios da campanha escolhida (Meta). Roxo e verde: eventos do pixel no formulário, de todas as origens. A Meta pode atrasar algumas horas.</p>
       <div id="funil"></div>
     </section>
     <section class="card">
-      <h2>Cadastros do formulário</h2>
-      <p class="nota">Uma linha por pessoa, no ponto mais longe que ela chegou. Toque na linha para ver as respostas.</p>
-      <div class="resumo-cad" id="resumoCad"></div>
-      <div class="tab-wrap"><table>
-        <thead><tr><th>Quando</th><th>Quem</th><th>WhatsApp</th><th>Faturamento</th><th>Etapa</th></tr></thead>
-        <tbody id="pessoas"></tbody>
-      </table></div>
+      <h2>Pergunta por pergunta</h2>
+      <p class="nota">Quantas pessoas responderam cada campo, na ordem do formulário. Em vermelho, onde mais gente desiste. Conta a partir de 07/12, quando a marcação por pergunta entrou no ar.</p>
+      <div id="perguntas"></div>
     </section>
   </div>
 
   <section class="card">
-    <h2>Anúncios da campanha</h2>
-    <p class="nota">Lead é quem chegou na agenda. Agendou é a reserva confirmada no Cal.com.</p>
+    <h2>Desempenho dos criativos</h2>
+    <p class="nota">Todos os anúncios da campanha. CTR e CPC usam cliques no link. Visita: a página abriu depois do clique. Lead: chegou na agenda. Retenção 3s e ThruPlay só para vídeo. Verde e vermelho comparam com a média da campanha.</p>
     <div class="tab-wrap"><table>
-      <thead><tr><th>Anúncio</th><th class="num">Investido</th><th class="num">Impressões</th><th class="num">Cliques no link</th><th class="num">CTR</th><th class="num">Visitas</th><th class="num">Leads</th><th class="num">Custo por lead</th><th class="num">Agendou</th></tr></thead>
+      <thead><tr><th></th><th>Anúncio</th><th class="num">Investido</th><th class="num">Impressões</th><th class="num">Alcance</th><th class="num">Freq.</th><th class="num">CPM</th><th class="num">Cliques no link</th><th class="num">CTR</th><th class="num">CPC</th><th class="num">Visitas</th><th class="num">Clique → visita</th><th class="num">Leads</th><th class="num">Visita → lead</th><th class="num">Custo por lead</th><th class="num">Agendou</th><th class="num">Custo por agend.</th><th class="num">Retenção 3s</th><th class="num">ThruPlay</th></tr></thead>
       <tbody id="anuncios"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card">
+    <h2>Dia a dia da campanha</h2>
+    <p class="nota">Mais recente em cima.</p>
+    <div class="tab-wrap"><table>
+      <thead><tr><th>Dia</th><th class="num">Investido</th><th class="num">Impressões</th><th class="num">CPM</th><th class="num">Cliques no link</th><th class="num">CTR</th><th class="num">CPC</th><th class="num">Visitas</th><th class="num">Leads</th><th class="num">Custo por lead</th><th class="num">Agendou</th></tr></thead>
+      <tbody id="dias"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card">
+    <h2>Cadastros do formulário</h2>
+    <p class="nota">Uma linha por pessoa, no ponto mais longe que ela chegou. Toque na linha para ver todas as respostas.</p>
+    <div class="resumo-cad" id="resumoCad"></div>
+    <div class="tab-wrap"><table>
+      <thead><tr><th>Quando</th><th>Quem</th><th>WhatsApp</th><th>Faturamento</th><th>Etapa</th><th>Parou em</th></tr></thead>
+      <tbody id="pessoas"></tbody>
     </table></div>
   </section>
 </main>
@@ -157,14 +207,20 @@ a.whats { color: var(--success); text-decoration: none; font-weight: 600; white-
 var CHAVE_LS = "funil_chave", CAMP_LS = "funil_campanha";
 var $ = function (id) { return document.getElementById(id); };
 var int = function (n) { return Math.round(n || 0).toLocaleString("pt-BR"); };
-var brl = function (n) { return "R$ " + (n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-var pct = function (a, b) { return b ? (a / b * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%" : "–"; };
+var dec = function (n, c) { return (n || 0).toLocaleString("pt-BR", { minimumFractionDigits: c, maximumFractionDigits: c }); };
+var brl = function (n) { return "R$ " + dec(n, 2); };
+var div = function (a, b) { return b ? a / b : null; };
+var pct = function (a, b) { return b ? dec(a / b * 100, 1) + "%" : "–"; };
+var reais = function (a, b) { return b ? brl(a / b) : "–"; };
 var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
 var dataBR = function (d) { return new Date(Date.now() - 3 * 3600e3 - d * 864e5).toISOString().slice(0, 10); };
 var hora = function (iso) { return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }); };
+var diaBR = function (d) { var p = d.split("-"); return ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][new Date(d + "T12:00:00").getDay()] + " " + p[2] + "/" + p[1]; };
+var urlSegura = function (u) { return /^https:\/\//.test(u || "") ? u : ""; };
 
-var ROT_ETAPA = { contato: "Só contato", completo: "Chegou na agenda", agendou: "Agendou" };
+var ROT_ETAPA = { contato: "Só contato", parcial: "Parou no meio", completo: "Chegou na agenda", agendou: "Agendou" };
 var ROT_FAIXA = { acima: "R$ 200 mil ou mais", abaixo: "Abaixo de R$ 200 mil", nao_informou: "Não informou" };
+var ROT_STATUS = { ACTIVE: "ativo", PAUSED: "pausado", CAMPAIGN_PAUSED: "campanha pausada", ADSET_PAUSED: "conjunto pausado", DISAPPROVED: "reprovado", PENDING_REVIEW: "em análise", WITH_ISSUES: "com problema" };
 
 function periodo() {
   var v = $("periodo").value;
@@ -204,62 +260,120 @@ function preencheCampanhas(lista, sel) {
   var ordem = { ACTIVE: 0, PAUSED: 1 };
   lista = lista.slice().sort(function (a, b) { return (ordem[a.status] ?? 2) - (ordem[b.status] ?? 2); });
   $("campanha").innerHTML = lista.map(function (c) {
-    var st = c.status === "ACTIVE" ? "ativa" : c.status === "PAUSED" ? "pausada" : c.status.toLowerCase();
-    return '<option value="' + c.id + '"' + (c.id === sel ? " selected" : "") + ">" + esc(c.nome) + " (" + st + ")</option>";
+    return '<option value="' + esc(c.id) + '"' + (c.id === sel ? " selected" : "") + ">" + esc(c.nome) + " (" + esc(ROT_STATUS[c.status] || c.status.toLowerCase()) + ")</option>";
   }).join("");
+}
+
+function linhaEtapa(cls, nome, n, base, ant, perdaMax) {
+  var perda = ant == null ? null : Math.max(0, ant - n);
+  var pior = perda != null && perdaMax && perda === perdaMax && perda > 0;
+  return '<div class="etapa ' + cls + (pior ? " pior" : "") + '"><span class="nome">' + esc(nome) + '</span><div class="trilho"><div class="barra" style="width:' + Math.min(100, n / (base || 1) * 100) + '%"></div></div><span class="n">' + int(n) + '</span><span class="pct">' + (ant == null ? "" : pct(n, ant)) + '</span><span class="perda">' + (perda == null ? "" : perda ? "−" + int(perda) : "0") + "</span></div>";
 }
 
 function desenha(d) {
   var avisos = [];
-  [["Meta Ads (lista de campanhas)", d.campanhas], ["Meta Ads (anúncios)", d.anuncios], ["Pixel", d.pixel], ["Cadastros (Supabase)", d.cadastros]].forEach(function (f) {
+  [["Meta Ads (campanhas)", d.campanhas], ["Meta Ads (criativos)", d.anuncios], ["Meta Ads (dia a dia)", d.diario], ["Pixel", d.pixel], ["Cadastros (Supabase)", d.cadastros]].forEach(function (f) {
     if (f[1] && f[1].erro) avisos.push("<strong>" + f[0] + ":</strong> " + esc(f[1].erro));
   });
   $("avisos").innerHTML = avisos.map(function (a) { return '<p class="aviso">' + a + "</p>"; }).join("");
 
   var ads = (d.anuncios && d.anuncios.dados) || [];
+  var dias = (d.diario && d.diario.dados) || [];
   var px = (d.pixel && d.pixel.dados) || {};
   var pessoas = (d.cadastros && d.cadastros.dados) || [];
   var soma = function (k) { return ads.reduce(function (s, a) { return s + (a[k] || 0); }, 0); };
-  var gasto = soma("gasto"), leads = soma("leads"), agend = soma("agendamentos");
+  var T = {}; ["gasto", "impressoes", "alcance", "cliques", "visitas", "leads", "agendamentos", "video3s", "thruplay"].forEach(function (k) { T[k] = soma(k); });
   var agendCad = pessoas.filter(function (p) { return p.etapa === "agendou"; }).length;
-  var acima = pessoas.filter(function (p) { return p.faixa === "acima"; }).length;
+  var comFaixa = pessoas.filter(function (p) { return p.faturamento; });
+  var acima = comFaixa.filter(function (p) { return p.faixa === "acima"; }).length;
 
+  /* ---------- cartões do topo ---------- */
   $("kpis").innerHTML = [
-    ["Investido", brl(gasto), int(soma("impressoes")) + " impressões"],
-    ["Leads (chegou na agenda)", int(leads), leads ? brl(gasto / leads) + " por lead" : "pela Meta"],
-    ["Agendamentos", int(Math.max(agend, agendCad)), agend ? brl(gasto / agend) + " por agendamento" : "Meta + formulário"],
-    ["Cadastros no formulário", int(pessoas.length), int(acima) + " com R$ 200 mil ou mais"],
-    ["Visitas à página", int(soma("visitas")), pct(soma("visitas"), soma("cliques")) + " dos cliques"]
+    ["Investido", brl(T.gasto), int(T.impressoes) + " impressões"],
+    ["CPM", reais(T.gasto * 1000, T.impressoes), "custo por mil impressões"],
+    ["CTR no link", pct(T.cliques, T.impressoes), int(T.cliques) + " cliques · CPC " + reais(T.gasto, T.cliques)],
+    ["Leads (chegou na agenda)", int(T.leads), T.leads ? reais(T.gasto, T.leads) + " por lead" : "pela Meta"],
+    ["Agendamentos", int(Math.max(T.agendamentos, agendCad)), T.agendamentos ? reais(T.gasto, T.agendamentos) + " por agendamento" : "Meta e formulário"],
+    ["Cadastros", int(pessoas.length), int(acima) + " com R$ 200 mil ou mais"]
   ].map(function (k) { return '<div class="kpi"><p class="rot">' + k[0] + '</p><p class="val">' + k[1] + '</p><p class="det">' + k[2] + "</p></div>"; }).join("");
 
+  /* ---------- faixas de faturamento ---------- */
+  var faixas = d.faixas || [];
+  var porFaixa = faixas.map(function (f) { return comFaixa.filter(function (p) { return p.faturamento === f; }).length; });
+  var maxF = Math.max.apply(null, porFaixa.concat([1]));
+  var cls = function (i) { return i === 8 ? "nao_informou" : i < 2 ? "abaixo" : "acima"; };
+  $("totaisFaixa").innerHTML = ["acima", "abaixo", "nao_informou"].map(function (k) {
+    var n = comFaixa.filter(function (p) { return p.faixa === k; }).length;
+    return '<span class="chip ' + k + '">' + ROT_FAIXA[k] + ": " + n + " (" + pct(n, comFaixa.length) + ")</span>";
+  }).join("") + '<span class="chip contato">Responderam: ' + comFaixa.length + "</span>";
+  $("faixas").innerHTML = faixas.map(function (f, i) {
+    return '<div class="faixa ' + cls(i) + '"><p class="nome">' + esc(f.replace(" por ano", "")) + '</p><p class="val">' + porFaixa[i] + '</p><p class="det">' + pct(porFaixa[i], comFaixa.length) + ' de quem respondeu</p><div class="trilho"><div class="barra" style="width:' + (porFaixa[i] / maxF * 100) + '%"></div></div></div>';
+  }).join("");
+
+  /* ---------- funil do anúncio à agenda ---------- */
   var etapas = [
-    ["meta", "Impressões", soma("impressoes")],
-    ["meta", "Cliques no link", soma("cliques")],
-    ["meta", "Visitas à página", soma("visitas")],
+    ["meta", "Impressões", T.impressoes], ["meta", "Cliques no link", T.cliques], ["meta", "Visitas à página", T.visitas],
     ["sep"],
-    ["", "Abriu o formulário", px.PanoramaEtapa1],
-    ["", "Começou a preencher", px.PanoramaInicio],
-    ["", "Etapa 2: a operação", px.PanoramaEtapa2],
-    ["", "Etapa 3: o estoque", px.PanoramaEtapa3],
+    ["", "Abriu o formulário", px.PanoramaEtapa1], ["", "Começou a preencher", px.PanoramaInicio],
+    ["", "Etapa 2: a operação", px.PanoramaEtapa2], ["", "Etapa 3: o estoque", px.PanoramaEtapa3],
     ["", "Etapa 4: para onde quer ir", px.PanoramaEtapa4],
-    ["fim", "Chegou na agenda (Lead)", px.Lead],
-    ["fim", "Agendou (Schedule)", px.Schedule]
+    ["fim", "Chegou na agenda (Lead)", px.Lead], ["fim", "Agendou (Schedule)", px.Schedule]
   ];
-  var maxMeta = soma("impressoes") || 1;
-  var maxPx = px.PanoramaEtapa1 || 1, ant = null;
-  $("funil").innerHTML = etapas.map(function (e) {
+  var ant = null;
+  $("funil").innerHTML = '<div class="cab-etapa"><span></span><span></span><span>Qtd.</span><span>Passou</span><span>Perdeu</span></div>' + etapas.map(function (e) {
     if (e[0] === "sep") { ant = null; return '<div class="separa"></div>'; }
-    var n = e[2] || 0, base = e[0] === "meta" ? maxMeta : maxPx;
-    var largura = Math.min(100, n / base * 100);
-    var queda = ant == null ? "" : pct(n, ant);
-    ant = n;
-    return '<div class="etapa ' + e[0] + '"><span class="nome">' + e[1] + '</span><div class="trilho"><div class="barra" style="width:' + largura + '%"></div></div><span class="n">' + int(n) + '</span><span class="pct" title="da etapa anterior">' + queda + "</span></div>";
-  }).join("") + '<div class="legenda"><span><i style="background:var(--info)"></i>Meta Ads</span><span><i style="background:var(--accent)"></i>Pixel no formulário</span><span><i style="background:var(--success)"></i>Conversão</span><span>% = da etapa anterior</span></div>';
+    var html = linhaEtapa(e[0], e[1], e[2] || 0, e[0] === "meta" ? T.impressoes : px.PanoramaEtapa1, ant, 0);
+    ant = e[2] || 0;
+    return html;
+  }).join("") + '<div class="legenda"><span><i style="background:var(--info)"></i>Meta Ads</span><span><i style="background:var(--accent)"></i>Pixel no formulário</span><span><i style="background:var(--success)"></i>Conversão</span><span>Passou = % da linha anterior</span></div>'
+    + '<p class="legenda">Toques no WhatsApp (captura e formulário): ' + int(px.Contact) + "</p>";
 
+  /* ---------- pergunta por pergunta ---------- */
+  var perg = d.perguntas || [];
+  var seq = [["Abriu o formulário", px.PanoramaEtapa1, "Início"]].concat(perg.map(function (q) { return [q[1], px["PanoramaQ_" + q[0]], q[2]]; }))
+    .concat([["Chegou na agenda", px.Lead, "Fim"], ["Agendou", px.Schedule, "Fim"]]);
+  var perdas = seq.map(function (s, i) { return i ? Math.max(0, (seq[i - 1][1] || 0) - (s[1] || 0)) : 0; });
+  var perdaMax = Math.max.apply(null, perdas);
+  var grupo = "", antP = null;
+  $("perguntas").innerHTML = '<div class="cab-etapa"><span></span><span></span><span>Qtd.</span><span>Passou</span><span>Perdeu</span></div>' + seq.map(function (s, i) {
+    var g = s[2] !== grupo ? '<p class="grupo-perg">' + esc(s[2]) + "</p>" : "";
+    grupo = s[2];
+    var html = g + linhaEtapa(s[2] === "Fim" ? "fim" : "", s[0], s[1] || 0, px.PanoramaEtapa1, antP, perdaMax);
+    antP = s[1] || 0;
+    return html;
+  }).join("") + (pessoas.length ? '<p class="legenda">Entre quem deixou o contato e não chegou na agenda, onde parou: ' + parouResumo(pessoas) + "</p>" : "");
+
+  /* ---------- criativos ---------- */
+  var med = { ctr: div(T.cliques, T.impressoes), cpm: div(T.gasto * 1000, T.impressoes), cpl: div(T.gasto, T.leads) };
+  var cor = function (v, m, maiorMelhor) { if (v == null || m == null || !m) return ""; var r = v / m; return (maiorMelhor ? r >= 1.15 : r <= 0.85) ? "bom" : (maiorMelhor ? r <= 0.85 : r >= 1.15) ? "ruim" : ""; };
+  var linhaAd = function (a, total) {
+    var ctr = div(a.cliques, a.impressoes), cpm = div(a.gasto * 1000, a.impressoes), cpl = div(a.gasto, a.leads);
+    var video = a.tipo === "VIDEO" || a.video3s > 0;
+    var thumb = urlSegura(a.thumb);
+    return "<tr" + (total ? ' class="total"' : "") + ">"
+      + "<td>" + (total ? "" : thumb ? '<img class="thumb" src="' + esc(thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="thumb"></span>') + "</td>"
+      + '<td class="ad-nome">' + esc(a.nome) + (total ? "" : '<small class="st-' + esc(a.status) + '">' + esc(ROT_STATUS[a.status] || String(a.status || "").toLowerCase()) + "</small>") + "</td>"
+      + '<td class="num">' + brl(a.gasto) + '</td><td class="num">' + int(a.impressoes) + '</td><td class="num">' + (total ? "–" : int(a.alcance)) + '</td><td class="num">' + (total || !a.alcance ? "–" : dec(a.impressoes / a.alcance, 2)) + "</td>"
+      + '<td class="num ' + (total ? "" : cor(cpm, med.cpm, false)) + '">' + reais(a.gasto * 1000, a.impressoes) + '</td><td class="num">' + int(a.cliques) + "</td>"
+      + '<td class="num ' + (total ? "" : cor(ctr, med.ctr, true)) + '">' + pct(a.cliques, a.impressoes) + '</td><td class="num">' + reais(a.gasto, a.cliques) + "</td>"
+      + '<td class="num">' + int(a.visitas) + '</td><td class="num">' + pct(a.visitas, a.cliques) + '</td><td class="num">' + int(a.leads) + '</td><td class="num">' + pct(a.leads, a.visitas) + "</td>"
+      + '<td class="num ' + (total ? "" : cor(cpl, med.cpl, false)) + '">' + reais(a.gasto, a.leads) + '</td><td class="num">' + int(a.agendamentos) + '</td><td class="num">' + reais(a.gasto, a.agendamentos) + "</td>"
+      + '<td class="num">' + (video ? pct(a.video3s, a.impressoes) : "–") + '</td><td class="num">' + (video ? int(a.thruplay) : "–") + "</td></tr>";
+  };
+  $("anuncios").innerHTML = ads.length
+    ? ads.slice().sort(function (a, b) { return b.gasto - a.gasto; }).map(function (a) { return linhaAd(a, false); }).join("") + linhaAd(Object.assign({ nome: "Total da campanha", tipo: T.video3s ? "VIDEO" : null }, T), true)
+    : '<tr><td colspan="19" class="vazio">Escolha a campanha para ver os criativos.</td></tr>';
+
+  /* ---------- dia a dia ---------- */
+  $("dias").innerHTML = dias.length ? dias.slice().reverse().map(function (x) {
+    return "<tr><td>" + diaBR(x.dia) + '</td><td class="num">' + brl(x.gasto) + '</td><td class="num">' + int(x.impressoes) + '</td><td class="num">' + reais(x.gasto * 1000, x.impressoes)
+      + '</td><td class="num">' + int(x.cliques) + '</td><td class="num">' + pct(x.cliques, x.impressoes) + '</td><td class="num">' + reais(x.gasto, x.cliques)
+      + '</td><td class="num">' + int(x.visitas) + '</td><td class="num">' + int(x.leads) + '</td><td class="num">' + reais(x.gasto, x.leads) + '</td><td class="num">' + int(x.agendamentos) + "</td></tr>";
+  }).join("") : '<tr><td colspan="11" class="vazio">Sem entrega no período.</td></tr>';
+
+  /* ---------- cadastros ---------- */
   var conta = function (k, v) { return pessoas.filter(function (p) { return p[k] === v; }).length; };
-  $("resumoCad").innerHTML = ["agendou", "completo", "contato"].map(function (e) { return '<span class="chip ' + e + '">' + ROT_ETAPA[e] + ": " + conta("etapa", e) + "</span>"; }).join("")
-    + ["acima", "abaixo"].map(function (f) { return '<span class="chip ' + f + '">' + ROT_FAIXA[f] + ": " + conta("faixa", f) + "</span>"; }).join("");
-
+  $("resumoCad").innerHTML = ["agendou", "completo", "parcial", "contato"].map(function (e) { return '<span class="chip ' + e + '">' + ROT_ETAPA[e] + ": " + conta("etapa", e) + "</span>"; }).join("");
   $("pessoas").innerHTML = pessoas.length ? pessoas.map(function (p, i) {
     var w = String(p.whats || "").replace(/\D/g, "");
     if (w && w.length <= 11) w = "55" + w;
@@ -267,20 +381,22 @@ function desenha(d) {
       ["Função", p.funcao], ["Instagram ou site", p.insta], ["E-mail", p.email],
       ["Lojas físicas", p.lojas], ["Internet", p.internet], ["Faturamento", p.faturamento],
       ["Quem decide a compra", p.decide], ["Falta e sobra", p.falta],
-      ["Peças paradas há 90+ dias", p.pecas ? int(p.pecas) : "não sabe"], ["Custo médio da peça", p.custo ? brl(p.custo) : "não sabe"],
+      ["Peças paradas há 90+ dias", p.pecas == null ? null : p.pecas ? int(p.pecas) : "não sabe"],
+      ["Custo médio da peça", p.custo == null ? null : p.custo ? brl(p.custo) : "não sabe"],
       ["Plano para 12 meses", p.plano], ["O que mais incomoda", p.incomoda], ["Primeiro registro", hora(p.primeiro)]
     ].filter(function (x) { return x[1] != null && x[1] !== ""; });
     return '<tr class="pessoa" data-i="' + i + '"><td>' + hora(p.ultimo) + "</td><td>" + esc(p.nome) + '<br><span class="marca">' + esc(p.marca || "") + "</span></td><td>"
-      + (w ? '<a class="whats" href="https://wa.me/' + w + '" target="_blank" rel="noopener">' + esc(p.whats) + "</a>" : "–") + "</td><td>"
-      + (p.faixa ? '<span class="chip ' + p.faixa + '">' + ROT_FAIXA[p.faixa] + "</span>" : "–") + '</td><td><span class="chip ' + p.etapa + '">' + ROT_ETAPA[p.etapa] + "</span></td></tr>"
-      + '<tr class="detalhe" id="det' + i + '" hidden><td colspan="5"><dl>' + det.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl></td></tr>";
-  }).join("") : '<tr><td colspan="5" class="vazio">Nenhum cadastro no período.</td></tr>';
+      + (w ? '<a class="whats" href="https://wa.me/' + w + '" target="_blank" rel="noopener noreferrer">' + esc(p.whats) + "</a>" : "–") + "</td><td>"
+      + (p.faixa ? '<span class="chip ' + p.faixa + '">' + esc(p.faturamento.replace(" por ano", "")) + "</span>" : "–") + '</td><td><span class="chip ' + p.etapa + '">' + ROT_ETAPA[p.etapa] + "</span></td><td>" + esc(p.parouEm || "–") + "</td></tr>"
+      + '<tr class="detalhe" id="det' + i + '" hidden><td colspan="6"><dl>' + det.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl></td></tr>";
+  }).join("") : '<tr><td colspan="6" class="vazio">Nenhum cadastro no período.</td></tr>';
+}
 
-  $("anuncios").innerHTML = ads.length ? ads.sort(function (a, b) { return b.gasto - a.gasto; }).map(function (a) {
-    return "<tr><td>" + esc(a.nome) + '</td><td class="num">' + brl(a.gasto) + '</td><td class="num">' + int(a.impressoes) + '</td><td class="num">' + int(a.cliques)
-      + '</td><td class="num">' + pct(a.cliques, a.impressoes) + '</td><td class="num">' + int(a.visitas) + '</td><td class="num">' + int(a.leads)
-      + '</td><td class="num">' + (a.leads ? brl(a.gasto / a.leads) : "–") + '</td><td class="num">' + int(a.agendamentos) + "</td></tr>";
-  }).join("") : '<tr><td colspan="9" class="vazio">Sem entrega de anúncio no período.</td></tr>';
+function parouResumo(pessoas) {
+  var m = {};
+  pessoas.forEach(function (p) { if (p.parouEm) m[p.parouEm] = (m[p.parouEm] || 0) + 1; });
+  var l = Object.keys(m).sort(function (a, b) { return m[b] - m[a]; });
+  return l.length ? l.map(function (k) { return esc(k) + " (" + m[k] + ")"; }).join(" · ") : "ninguém";
 }
 
 $("pessoas").addEventListener("click", function (e) {
@@ -294,10 +410,12 @@ $("formTrava").addEventListener("submit", function (e) {
   var v = $("campoChave").value.trim();
   if (!v) return;
   localStorage.setItem(CHAVE_LS, v);
+  $("campoChave").value = "";
   $("erroTrava").textContent = "";
   $("trava").hidden = true;
   carrega();
 });
+$("sair").addEventListener("click", function (e) { e.preventDefault(); localStorage.removeItem(CHAVE_LS); location.reload(); });
 $("periodo").addEventListener("change", function () {
   var x = $("periodo").value === "x";
   $("grupoDatas").hidden = !x;

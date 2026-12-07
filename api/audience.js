@@ -1,5 +1,6 @@
+import { autorizado } from "./_auth.js";
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  if (!autorizado(req, res)) return;
   res.setHeader('Cache-Control', 'no-store');
 
   const token     = process.env.FB_ACCESS_TOKEN_PERMANENTE;

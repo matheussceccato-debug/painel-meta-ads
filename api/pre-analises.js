@@ -1,3 +1,4 @@
+import { autorizado } from "./_auth.js";
 // Painel / aba Pre-analise
 //
 // Le as respostas do formulario 4E no Supabase e devolve ja resumido, para o
@@ -9,7 +10,7 @@
 // nunca a ve: ele chama /api/pre-analises e recebe o resultado pronto.
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  if (!autorizado(req, res)) return;
   res.setHeader('Cache-Control', 'no-store');
 
   const url = process.env.SUPABASE_URL;
