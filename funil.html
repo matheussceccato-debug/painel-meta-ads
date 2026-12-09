@@ -148,7 +148,7 @@ a.whats { color: var(--success); text-decoration: none; font-weight: 600; white-
 
   <div class="duas">
     <section class="card">
-      <h2>Do anúncio ao agendamento</h2>
+      <h2>Do anúncio ao cadastro</h2>
       <p class="nota">Azul: anúncios da campanha escolhida (Meta). Roxo e verde: eventos do pixel no formulário, de todas as origens. A Meta pode atrasar algumas horas.</p>
       <div id="funil"></div>
     </section>
@@ -161,7 +161,7 @@ a.whats { color: var(--success); text-decoration: none; font-weight: 600; white-
 
   <section class="card">
     <h2>Desempenho dos criativos</h2>
-    <p class="nota">Todos os anúncios da campanha. CTR e CPC usam cliques no link. Visita: a página abriu depois do clique. Lead: chegou na agenda. Retenção 3s e ThruPlay só para vídeo. Verde e vermelho comparam com a média da campanha.</p>
+    <p class="nota">Todos os anúncios da campanha. CTR e CPC usam cliques no link. Visita: a página abriu depois do clique. Lead: enviou o formulário (desde 09/12 sem agenda; Agendou fica para os registros antigos). Retenção 3s e ThruPlay só para vídeo. Verde e vermelho comparam com a média da campanha.</p>
     <div class="tab-wrap"><table>
       <thead><tr><th></th><th>Anúncio</th><th class="num">Investido</th><th class="num">Impressões</th><th class="num">Alcance</th><th class="num">Freq.</th><th class="num">CPM</th><th class="num">Cliques no link</th><th class="num">CTR</th><th class="num">CPC</th><th class="num">Visitas</th><th class="num">Clique → visita</th><th class="num">Leads</th><th class="num">Visita → lead</th><th class="num">Custo por lead</th><th class="num">Agendou</th><th class="num">Custo por agend.</th><th class="num">Retenção 3s</th><th class="num">ThruPlay</th></tr></thead>
       <tbody id="anuncios"></tbody>
@@ -203,7 +203,7 @@ var hora = function (iso) { return new Date(iso).toLocaleString("pt-BR", { day: 
 var diaBR = function (d) { var p = d.split("-"); return ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][new Date(d + "T12:00:00").getDay()] + " " + p[2] + "/" + p[1]; };
 var urlSegura = function (u) { return /^https:\/\//.test(u || "") ? u : ""; };
 
-var ROT_ETAPA = { contato: "Só contato", parcial: "Parou no meio", completo: "Chegou na agenda", agendou: "Agendou" };
+var ROT_ETAPA = { contato: "Só contato", parcial: "Parou no meio", completo: "Enviou", agendou: "Agendou" };
 var ROT_FAIXA = { acima: "R$ 200 mil ou mais", abaixo: "Abaixo de R$ 200 mil", nao_informou: "Não informou" };
 var ROT_STATUS = { ACTIVE: "ativo", PAUSED: "pausado", CAMPAIGN_PAUSED: "campanha pausada", ADSET_PAUSED: "conjunto pausado", DISAPPROVED: "reprovado", PENDING_REVIEW: "em análise", WITH_ISSUES: "com problema" };
 
@@ -274,7 +274,7 @@ function desenha(d) {
     ["Investido", brl(T.gasto), int(T.impressoes) + " impressões"],
     ["CPM", reais(T.gasto * 1000, T.impressoes), "custo por mil impressões"],
     ["CTR no link", pct(T.cliques, T.impressoes), int(T.cliques) + " cliques · CPC " + reais(T.gasto, T.cliques)],
-    ["Leads (chegou na agenda)", int(T.leads), T.leads ? reais(T.gasto, T.leads) + " por lead" : "pela Meta"],
+    ["Leads (enviou o formulário)", int(T.leads), T.leads ? reais(T.gasto, T.leads) + " por lead" : "pela Meta"],
     ["Agendamentos", int(Math.max(T.agendamentos, agendCad)), T.agendamentos ? reais(T.gasto, T.agendamentos) + " por agendamento" : "Meta e formulário"],
     ["Cadastros", int(pessoas.length), int(acima) + " com R$ 200 mil ou mais"]
   ].map(function (k) { return '<div class="kpi"><p class="rot">' + k[0] + '</p><p class="val">' + k[1] + '</p><p class="det">' + k[2] + "</p></div>"; }).join("");
@@ -297,7 +297,7 @@ function desenha(d) {
     ["meta", "Impressões", T.impressoes], ["meta", "Cliques no link", T.cliques], ["meta", "Visitas à página", T.visitas],
     ["sep"],
     ["", "Abriu o formulário", px.PanoramaEtapa1], ["", "Começou a preencher", px.PanoramaInicio],
-    ["fim", "Chegou na agenda (Lead)", px.Lead], ["fim", "Agendou (Schedule)", px.Schedule]
+    ["fim", "Enviou o formulário (Lead)", px.Lead]
   ];
   var ant = null;
   $("funil").innerHTML = '<div class="cab-etapa"><span></span><span></span><span>Qtd.</span><span>Passou</span><span>Perdeu</span></div>' + etapas.map(function (e) {
@@ -311,7 +311,7 @@ function desenha(d) {
   /* ---------- pergunta por pergunta ---------- */
   var perg = d.perguntas || [];
   var seq = [["Abriu o formulário", px.PanoramaEtapa1, "Início"]].concat(perg.map(function (q) { return [q[1], px["PanoramaQ_" + q[0]], q[2]]; }))
-    .concat([["Chegou na agenda", px.Lead, "Fim"], ["Agendou", px.Schedule, "Fim"]]);
+    .concat([["Enviou o formulário", px.Lead, "Fim"]]);
   var perdas = seq.map(function (s, i) { return i ? Math.max(0, (seq[i - 1][1] || 0) - (s[1] || 0)) : 0; });
   var perdaMax = Math.max.apply(null, perdas);
   var grupo = "", antP = null;
@@ -321,7 +321,7 @@ function desenha(d) {
     var html = g + linhaEtapa(s[2] === "Fim" ? "fim" : "", s[0], s[1] || 0, px.PanoramaEtapa1, antP, perdaMax);
     antP = s[1] || 0;
     return html;
-  }).join("") + (pessoas.length ? '<p class="legenda">Entre quem deixou o contato e não chegou na agenda, onde parou: ' + parouResumo(pessoas) + "</p>" : "");
+  }).join("") + (pessoas.length ? '<p class="legenda">Entre quem deixou o contato e não enviou, onde parou: ' + parouResumo(pessoas) + "</p>" : "");
 
   /* ---------- criativos ---------- */
   var med = { ctr: div(T.cliques, T.impressoes), cpm: div(T.gasto * 1000, T.impressoes), cpl: div(T.gasto, T.leads) };

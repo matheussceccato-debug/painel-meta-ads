@@ -56,7 +56,7 @@ function mensagem(l) {
   if (l.tipo === "contato") return `Panorama: novo contato\n${quem}\n${l.funcao || ""}\n${contato}`;
   if (l.tipo === "agendou") return `Panorama: AGENDOU\n${quem}\n${contato}`;
   return [
-    l.tipo === "parcial" ? "Panorama: respostas parciais (ainda não chegou na agenda)" : "Panorama: chegou na agenda",
+    l.tipo === "parcial" ? "Panorama: saiu no meio (deixou nome e e-mail)" : "Panorama: NOVO CADASTRO (chamar no WhatsApp)",
     quem,
     contato,
     "",
