@@ -297,8 +297,6 @@ function desenha(d) {
     ["meta", "Impressões", T.impressoes], ["meta", "Cliques no link", T.cliques], ["meta", "Visitas à página", T.visitas],
     ["sep"],
     ["", "Abriu o formulário", px.PanoramaEtapa1], ["", "Começou a preencher", px.PanoramaInicio],
-    ["", "Etapa 2: a operação", px.PanoramaEtapa2], ["", "Etapa 3: o estoque", px.PanoramaEtapa3],
-    ["", "Etapa 4: para onde quer ir", px.PanoramaEtapa4],
     ["fim", "Chegou na agenda (Lead)", px.Lead], ["fim", "Agendou (Schedule)", px.Schedule]
   ];
   var ant = null;
@@ -360,6 +358,7 @@ function desenha(d) {
     var w = String(p.whats || "").replace(/\D/g, "");
     if (w && w.length <= 11) w = "55" + w;
     var det = [
+      ["Origem", p.origem], ["Situação", p.situacao], ["Segmento", p.segmento],
       ["Função", p.funcao], ["Instagram ou site", p.insta], ["E-mail", p.email],
       ["Lojas físicas", p.lojas], ["Internet", p.internet], ["Faturamento", p.faturamento],
       ["Quem decide a compra", p.decide], ["Falta e sobra", p.falta],
@@ -367,7 +366,7 @@ function desenha(d) {
       ["Custo médio da peça", p.custo == null ? null : p.custo ? brl(p.custo) : "não sabe"],
       ["Plano para 12 meses", p.plano], ["O que mais incomoda", p.incomoda], ["Primeiro registro", hora(p.primeiro)]
     ].filter(function (x) { return x[1] != null && x[1] !== ""; });
-    return '<tr class="pessoa" data-i="' + i + '"><td>' + hora(p.ultimo) + "</td><td>" + esc(p.nome) + '<br><span class="marca">' + esc(p.marca || "") + "</span></td><td>"
+    return '<tr class="pessoa" data-i="' + i + '"><td>' + hora(p.ultimo) + "</td><td>" + esc(p.nome) + '<br><span class="marca">' + esc(p.marca || p.segmento || "") + "</span></td><td>"
       + (w ? '<a class="whats" href="https://wa.me/' + w + '" target="_blank" rel="noopener noreferrer">' + esc(p.whats) + "</a>" : "–") + "</td><td>"
       + (p.faixa ? '<span class="chip ' + p.faixa + '">' + esc(p.faturamento.replace(" por ano", "")) + "</span>" : "–") + '</td><td><span class="chip ' + p.etapa + '">' + ROT_ETAPA[p.etapa] + "</span></td><td>" + esc(p.parouEm || "–") + "</td></tr>"
       + '<tr class="detalhe" id="det' + i + '" hidden><td colspan="6"><dl>' + det.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl></td></tr>";

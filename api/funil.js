@@ -10,18 +10,19 @@
 // SUPABASE_URL, SUPABASE_SERVICE_KEY.
 
 const G = "https://graph.facebook.com/v25.0";
-const ETAPAS_PIXEL = ["PanoramaEtapa1", "PanoramaInicio", "PanoramaEtapa2", "PanoramaEtapa3", "PanoramaEtapa4", "Lead", "Schedule", "Contact"];
+const ETAPAS_PIXEL = ["PanoramaEtapa1", "PanoramaInicio", "Lead", "Schedule", "Contact"];
 
-// Ordem do formulário. Os 5 primeiros são o contato; depois as 9 perguntas.
+// Ordem do formulário de uma tela (desde 09/12/2026): os 3 primeiros são o contato; depois as 3 perguntas.
+const N_CONTATO = 3;
 const PERGUNTAS = [
-  ["nome", "Seu nome", "Contato"], ["funcao", "Sua função na empresa", "Contato"], ["marca", "Nome da marca", "Contato"],
-  ["whats", "WhatsApp", "Contato"], ["email", "E-mail", "Contato"],
-  ["lojas", "1. Quantas lojas físicas", "A operação"], ["internet", "2. Onde vende na internet", "A operação"],
-  ["faturamento", "3. Faturamento anual", "A operação"], ["decide", "4. Quem decide a compra", "A operação"],
-  ["falta", "5. Falta o que vende, sobra o que não sai", "O estoque hoje"], ["pecas", "6. Peças paradas há mais de 90 dias", "O estoque hoje"],
-  ["custo", "7. Custo médio da peça", "O estoque hoje"],
-  ["plano", "8. Plano para os próximos 12 meses", "Para onde quer ir"], ["incomoda", "9. O que mais incomoda no estoque", "Para onde quer ir"],
+  ["nome", "Seu nome", "Contato"], ["email", "E-mail", "Contato"], ["whats", "WhatsApp", "Contato"],
+  ["situacao", "1. Situação hoje", "Perguntas"], ["segmento", "2. Segmento da loja", "Perguntas"],
+  ["faturamento", "3. Faturamento anual", "Perguntas"],
 ];
+/* de onde a pessoa veio: utm_content (nome do anúncio) ou utm_source, lidos do endereço da página */
+const origem = (pagina) => {
+  try { const q = new URL(pagina).searchParams; return q.get("utm_content") || q.get("utm_source") || null; } catch { return null; }
+};
 const FAIXAS = [
   "Até R$ 100 mil por ano", "R$ 100 a 200 mil por ano", "R$ 200 a 360 mil por ano", "R$ 360 a 600 mil por ano",
   "R$ 600 mil a 1,2 milhão por ano", "R$ 1,2 a 3,6 milhões por ano", "R$ 3,6 a 12 milhões por ano",
@@ -130,10 +131,11 @@ async function cadastros(since, until) {
   }
   return Object.values(pessoas)
     .map((p) => {
-      const parou = p.etapa === "completo" || p.etapa === "agendou" ? null : PERGUNTAS.slice(5).find(([c]) => vazio(p[c]));
+      const parou = p.etapa === "completo" || p.etapa === "agendou" ? null : PERGUNTAS.slice(N_CONTATO).find(([c]) => vazio(p[c]));
       const iFaixa = FAIXAS.indexOf(p.faturamento);
       return {
         nome: p.nome, marca: p.marca, funcao: p.funcao, insta: p.insta, whats: p.whats, email: p.email,
+        situacao: p.situacao, segmento: p.segmento, origem: origem(p.pagina),
         lojas: p.lojas, internet: p.internet, faturamento: p.faturamento, decide: p.decide, falta: p.falta,
         pecas: p.pecas, custo: p.custo, plano: p.plano, incomoda: p.incomoda,
         etapa: p.etapa, primeiro: p.primeiro, ultimo: p.ultimo,

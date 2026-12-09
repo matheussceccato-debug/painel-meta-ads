@@ -1,8 +1,10 @@
 // Formulário Panorama (captura da Arquitetura de Escala) / recebe e grava.
 //
 // O formulário mora em supplymize.com.br e manda um registro por momento:
-// contato (fechou a 1ª etapa), parcial (passou de etapa ou saiu da página no
-// meio, com o que já respondeu), completo (chegou na agenda) e agendou.
+// parcial (saiu da página no meio, já com nome e e-mail), completo (chegou na
+// agenda) e agendou. Desde 09/12/2026 ele tem uma tela só (nome, e-mail,
+// WhatsApp, situação, segmento e faturamento); o tipo contato e as colunas
+// lojas..incomoda ficam para os registros antigos.
 // Só aceita envio vindo do site (cabeçalho Origin). O parcial não vai ao Telegram.
 // Os três têm a mesma "sessao", para a página de funil juntar.
 //
@@ -39,9 +41,18 @@ async function gravaSupabase(linha) {
   if (!r.ok) throw new Error("Supabase " + r.status + ": " + (await r.text()).slice(0, 200));
 }
 
+/* de onde a pessoa veio: utm_content (nome do anúncio) ou utm_source, lidos do endereço da página */
+function origem(pagina) {
+  try {
+    const q = new URL(pagina).searchParams;
+    return q.get("utm_content") || q.get("utm_source") || null;
+  } catch { return null; }
+}
+
 function mensagem(l) {
   const quem = `${l.nome}${l.marca ? ", " + l.marca : ""}${l.insta ? " (" + l.insta + ")" : ""}`;
-  const contato = [l.whats && "WhatsApp: " + l.whats, "E-mail: " + l.email].filter(Boolean).join("\n");
+  const veio = origem(l.pagina);
+  const contato = [l.whats && "WhatsApp: " + l.whats, "E-mail: " + l.email, veio && "Origem: " + veio].filter(Boolean).join("\n");
   if (l.tipo === "contato") return `Panorama: novo contato\n${quem}\n${l.funcao || ""}\n${contato}`;
   if (l.tipo === "agendou") return `Panorama: AGENDOU\n${quem}\n${contato}`;
   return [
@@ -49,12 +60,14 @@ function mensagem(l) {
     quem,
     contato,
     "",
+    l.situacao && "Situação: " + l.situacao,
+    l.segmento && "Segmento: " + l.segmento,
     l.lojas != null && "Lojas físicas: " + l.lojas,
     l.internet && "Internet: " + l.internet,
     l.faturamento && "Faturamento: " + l.faturamento,
     l.decide && "Quem decide a compra: " + l.decide,
     l.falta && "Falta e sobra: " + l.falta,
-    "Parado há mais de 90 dias: " + (l.pecas ? l.pecas + " peças" : "não sabe") + (l.custo ? " a R$ " + l.custo : ""),
+    (l.pecas != null || l.custo != null) && "Parado há mais de 90 dias: " + (l.pecas ? l.pecas + " peças" : "não sabe") + (l.custo ? " a R$ " + l.custo : ""),
     l.plano && "Plano para 12 meses: " + l.plano,
     l.incomoda && "O que mais incomoda: " + l.incomoda,
   ].filter((x) => x !== false && x != null).join("\n");
@@ -102,6 +115,8 @@ export default async function handler(req, res) {
     insta: texto(b.insta, 120),
     whats: texto(b.whats, 40),
     email,
+    situacao: texto(b.situacao, 120),   /* desde 09/12/2026: formulário de uma tela */
+    segmento: texto(b.segmento, 60),
     lojas: numero(b.lojas),
     internet: texto(Array.isArray(b.internet) ? b.internet.join(", ") : b.internet, 200),
     faturamento: texto(b.faturamento, 60),
