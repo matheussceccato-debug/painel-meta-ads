@@ -12,10 +12,11 @@
 const G = "https://graph.facebook.com/v25.0";
 const ETAPAS_PIXEL = ["PanoramaEtapa1", "PanoramaInicio", "Lead", "Schedule", "Contact"];
 
-// Ordem do formulário de uma tela (desde 09/12/2026): os 3 primeiros são o contato; depois as 3 perguntas.
-const N_CONTATO = 3;
+// Ordem do formulário de uma tela (desde 09/12/2026): os 4 primeiros são o contato (o @ entrou em 10/12); depois as 3 perguntas.
+const N_CONTATO = 4;
 const PERGUNTAS = [
   ["nome", "Seu nome", "Contato"], ["email", "E-mail", "Contato"], ["whats", "WhatsApp", "Contato"],
+  ["insta", "@ da loja no Instagram", "Contato"],
   ["situacao", "1. Situação hoje", "Perguntas"], ["segmento", "2. Segmento da loja", "Perguntas"],
   ["faturamento", "3. Faturamento anual", "Perguntas"],
 ];

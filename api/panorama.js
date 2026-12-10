@@ -49,10 +49,28 @@ function origem(pagina) {
   } catch { return null; }
 }
 
+/* link que abre a conversa direto no WhatsApp: só dígitos, com 55 quando veio só DDD + número */
+function linkWhats(w) {
+  let d = String(w || "").replace(/\D/g, "");
+  if (d.length === 10 || d.length === 11) d = "55" + d;
+  return d.length >= 12 && d.length <= 13 ? "https://wa.me/" + d : null;
+}
+/* @ da loja vira link do perfil; resposta que não é @ (ex.: "não tenho") aparece como veio */
+function linkInsta(v) {
+  const h = String(v || "").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?].*$/, "");
+  return /^[A-Za-z0-9._]{1,30}$/.test(h) ? "@" + h + " https://instagram.com/" + h : v;
+}
+
 function mensagem(l) {
-  const quem = `${l.nome}${l.marca ? ", " + l.marca : ""}${l.insta ? " (" + l.insta + ")" : ""}`;
+  const quem = `${l.nome}${l.marca ? ", " + l.marca : ""}`;
   const veio = origem(l.pagina);
-  const contato = [l.whats && "WhatsApp: " + l.whats, "E-mail: " + l.email, veio && "Origem: " + veio].filter(Boolean).join("\n");
+  const wa = linkWhats(l.whats);
+  const contato = [
+    l.whats && "WhatsApp: " + l.whats + (wa ? "\nAbrir conversa: " + wa : ""),
+    l.insta && "Instagram: " + linkInsta(l.insta),
+    "E-mail: " + l.email,
+    veio && "Origem: " + veio,
+  ].filter(Boolean).join("\n");
   if (l.tipo === "contato") return `Panorama: novo contato\n${quem}\n${l.funcao || ""}\n${contato}`;
   if (l.tipo === "agendou") return `Panorama: AGENDOU\n${quem}\n${contato}`;
   return [
